@@ -2,7 +2,7 @@
 
 練習**小鶴雙拼**的網頁小工具。Vite（vanilla JS）+ Vitest，純前端，資料之後會存在瀏覽器的 localStorage，沒有後端。
 
-> 目前進度：**P4 完成**（L1 韻母、L2 音節、L3 詞組三種練習）。
+> 目前進度：**P5 完成**（L1 韻母、L2 音節、L3 詞組、L4 短句連打四種練習，L4 有速度統計）。
 
 ## 快速開始
 
@@ -67,7 +67,7 @@ syllableToKeys('lü', xiaohe);     // ü 可寫成 ü 或 v
 - [x] **P2**：練習畫面 L1（韻母→按鍵）、L2（音節→兩鍵）、虛擬鍵盤、錯題加權、正確率與反應時間
 - [x] **P3**：GitHub Pages 自動部署（GitHub Actions）
 - [x] **P4**：L3 詞組出題（用詞組避開多音字）；詞組來源見 [`docs/words-source.md`](docs/words-source.md)
-- [ ] **P5**：L4 短句連打、速度統計
+- [x] **P5**：L4 短句連打、速度統計；短句來源與速度算法見 [`docs/sentences-source.md`](docs/sentences-source.md)
 
 ## 測試規則
 

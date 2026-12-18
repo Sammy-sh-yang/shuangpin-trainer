@@ -56,6 +56,30 @@ export function buildL3Items(scheme, words) {
 }
 
 /**
+ * L4 題庫：每個短句一題。句子以空格分詞，顯示時去掉空格。
+ * chars 是每個字的資訊（字、拼音、兩鍵），answer 是整句的按鍵接起來。
+ * @param {[string, string][]} sentences [以空格分詞的句子, 以空格分開的拼音] 清單
+ * @returns {{id: string, prompt: string, chars: {char: string, pinyin: string, keys: string}[], answer: string}[]}
+ */
+export function buildL4Items(scheme, sentences) {
+  if (!Array.isArray(sentences)) throw new Error('sentences must be an array');
+  return sentences.map(([text, pinyin]) => {
+    const chars = [...text.replace(/\s+/g, '')];
+    const syllables = pinyin.trim().split(/\s+/).map((syl) => syl.replace(/ü/g, 'v'));
+    if (chars.length !== syllables.length) {
+      throw new Error(`"${text}" has ${chars.length} characters but ${syllables.length} syllables`);
+    }
+    const items = chars.map((char, i) => ({
+      char,
+      pinyin: displayPinyin(syllables[i]),
+      keys: syllableToKeys(syllables[i], scheme),
+    }));
+    const prompt = chars.join('');
+    return { id: prompt, prompt, chars: items, answer: items.map((c) => c.keys).join('') };
+  });
+}
+
+/**
  * 顯示已輸入的按鍵：大寫、未輸入的位置用 _，每兩鍵（一個音節）一組。
  * 例如 formatKeys('ybh', 4) → "YB H_"。
  */

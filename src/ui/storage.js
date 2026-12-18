@@ -6,6 +6,7 @@ export function defaultState() {
   return {
     settings: { level: 'L1', showHints: true },
     stats: {}, // stats[schemeId][level] = { attempts, correct, totalMs, items }
+    history: {}, // history[schemeId] = L4 每句紀錄陣列（見 src/speed.js）
   };
 }
 
@@ -20,6 +21,7 @@ export function loadState(storage) {
     return {
       settings: { ...fallback.settings, ...(parsed.settings ?? {}) },
       stats: parsed.stats && typeof parsed.stats === 'object' ? parsed.stats : {},
+      history: parsed.history && typeof parsed.history === 'object' ? parsed.history : {},
     };
   } catch {
     return fallback;
