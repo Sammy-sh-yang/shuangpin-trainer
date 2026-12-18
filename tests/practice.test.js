@@ -4,9 +4,10 @@ import { fileURLToPath } from 'node:url';
 import xiaohe from '../schemes/xiaohe.json';
 import { SYLLABLES } from '../src/syllables.js';
 import { WORDS } from '../src/words.js';
+import { SENTENCES } from '../src/sentences.js';
 import { syllableToKeys } from '../src/shuangpin.js';
 import {
-  displayPinyin, buildL1Items, buildL2Items, buildL3Items, formatKeys, checkAnswer, itemWeight,
+  displayPinyin, buildL1Items, buildL2Items, buildL3Items, buildL4Items, formatKeys, checkAnswer, itemWeight,
   pickNext, emptyStats, recordResult, summarize, keyboardLabels,
 } from '../src/practice.js';
 
@@ -69,6 +70,41 @@ describe('buildL3Items', () => {
     for (const item of buildL3Items(xiaohe, WORDS)) {
       expect(item.answer, item.id).toMatch(/^[a-z]+$/);
       expect(item.answer.length, item.id).toBe([...item.id].length * 2);
+    }
+  });
+});
+
+describe('buildL4Items', () => {
+  it('去掉分詞空格，每個字有拼音與兩鍵，answer 是整句按鍵', () => {
+    const [item] = buildL4Items(xiaohe, [['去 銀行', 'qu yin hang']]);
+    const qu = syllableToKeys('qu', xiaohe);
+    expect(item).toEqual({
+      id: '去銀行',
+      prompt: '去銀行',
+      chars: [
+        { char: '去', pinyin: 'qu', keys: qu },
+        { char: '銀', pinyin: 'yin', keys: 'yb' },
+        { char: '行', pinyin: 'hang', keys: 'hh' },
+      ],
+      answer: `${qu}ybhh`,
+    });
+  });
+  it('ü 用 v 或 ü 都可以，顯示成 ü', () => {
+    const [item] = buildL4Items(xiaohe, [['去 旅行', 'qu lv xing']]);
+    expect(item.chars[1]).toEqual({ char: '旅', pinyin: 'lü', keys: 'lv' });
+    expect(buildL4Items(xiaohe, [['去 旅行', 'qu lü xing']])[0]).toEqual(item);
+  });
+  it('零聲母音節也用 zeroInitial', () => {
+    expect(buildL4Items(xiaohe, [['而且', 'er qie']])[0].answer).toBe(xiaohe.zeroInitial.er + 'qp');
+  });
+  it('字數跟音節數不符丟錯', () => expect(() => buildL4Items(xiaohe, [['去 銀行', 'qu yin']])).toThrow());
+  it('非陣列丟錯', () => expect(() => buildL4Items(xiaohe, '去銀行')).toThrow());
+  it('無法拆解的音節丟錯', () => expect(() => buildL4Items(xiaohe, [['測試', 'xyz shi']])).toThrow());
+  it('整個 SENTENCES 都能建題，答案長度 = 字數 × 2', () => {
+    for (const item of buildL4Items(xiaohe, SENTENCES)) {
+      expect(item.answer, item.id).toMatch(/^[a-z]+$/);
+      expect(item.answer.length, item.id).toBe(item.chars.length * 2);
+      expect(item.prompt, item.id).not.toMatch(/\s/);
     }
   });
 });

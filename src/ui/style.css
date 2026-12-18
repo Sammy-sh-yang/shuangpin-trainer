@@ -8,7 +8,7 @@ body { margin: 0; }
 h1 { font-size: 1.4rem; margin: 0 0 12px; }
 h1 small { font-size: 0.9rem; color: #656d76; font-weight: normal; margin-left: 6px; }
 
-.levels { display: flex; gap: 8px; }
+.levels { display: flex; gap: 8px; flex-wrap: wrap; }
 .levels button {
   padding: 6px 14px; border: 1px solid #d0d7de; border-radius: 6px;
   background: #fff; cursor: pointer; font-size: 0.95rem;
@@ -63,4 +63,20 @@ h1 small { font-size: 0.9rem; color: #656d76; font-weight: normal; margin-left: 
   .kb-row:nth-child(2) { margin-left: 10px; }
   .kb-row:nth-child(3) { margin-left: 26px; }
   .prompt { font-size: 2.4rem; }
+}
+
+/* L4 短句連打 */
+.card.sentence .prompt { font-size: 2rem; letter-spacing: 0.1em; }
+.ch { color: #8c959f; }
+.ch.done { color: #1a7f37; }
+.ch.current { color: #1f2328; border-bottom: 3px solid #0969da; }
+.card.sentence .typed { font-size: 1.1rem; overflow-wrap: anywhere; }
+.speed table { width: 100%; border-collapse: collapse; background: #fff; }
+.speed th, .speed td { border: 1px solid #d0d7de; padding: 6px 10px; text-align: center; }
+.speed thead th { background: #f6f8fa; }
+.speed h2 { font-size: 1rem; margin: 16px 0 8px; }
+.best { margin: 8px 0; color: #57606a; }
+.reset-speed {
+  margin-top: 8px; padding: 4px 10px; border: 1px solid #d0d7de;
+  border-radius: 6px; background: #fff; color: #cf222e; cursor: pointer;
 }
