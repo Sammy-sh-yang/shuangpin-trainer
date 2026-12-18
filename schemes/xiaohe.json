@@ -1,0 +1,53 @@
+{
+  "id": "xiaohe",
+  "name": "小鶴雙拼",
+  "source": "docs/xiaohe-source.md",
+  "initials": {
+    "b": "b", "p": "p", "m": "m", "f": "f",
+    "d": "d", "t": "t", "n": "n", "l": "l",
+    "g": "g", "k": "k", "h": "h",
+    "j": "j", "q": "q", "x": "x",
+    "zh": "v", "ch": "i", "sh": "u", "r": "r",
+    "z": "z", "c": "c", "s": "s",
+    "y": "y", "w": "w"
+  },
+  "finals": {
+    "a": "a", "o": "o", "e": "e", "i": "i", "u": "u", "v": "v",
+    "iu": "q",
+    "ei": "w",
+    "uan": "r",
+    "ue": "t", "ve": "t",
+    "un": "y",
+    "uo": "o",
+    "ie": "p",
+    "ong": "s", "iong": "s",
+    "ing": "k", "uai": "k",
+    "ai": "d",
+    "en": "f",
+    "eng": "g",
+    "iang": "l", "uang": "l",
+    "ang": "h",
+    "ian": "m",
+    "an": "j",
+    "ou": "z",
+    "ia": "x", "ua": "x",
+    "iao": "n",
+    "ao": "c",
+    "ui": "v",
+    "in": "b"
+  },
+  "zeroInitial": {
+    "a": "aa",
+    "ai": "ai",
+    "an": "an",
+    "ang": "ah",
+    "ao": "ao",
+    "e": "ee",
+    "ei": "ei",
+    "en": "en",
+    "eng": "eg",
+    "er": "er",
+    "o": "oo",
+    "ou": "ou"
+  }
+}
