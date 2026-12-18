@@ -3,9 +3,10 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import xiaohe from '../schemes/xiaohe.json';
 import { SYLLABLES } from '../src/syllables.js';
+import { WORDS } from '../src/words.js';
 import { syllableToKeys } from '../src/shuangpin.js';
 import {
-  displayPinyin, buildL1Items, buildL2Items, checkAnswer, itemWeight,
+  displayPinyin, buildL1Items, buildL2Items, buildL3Items, formatKeys, checkAnswer, itemWeight,
   pickNext, emptyStats, recordResult, summarize, keyboardLabels,
 } from '../src/practice.js';
 
@@ -44,6 +45,40 @@ describe('buildL2Items', () => {
   });
   it('非陣列丟錯', () => expect(() => buildL2Items(xiaohe, 'ma')).toThrow());
   it('無法拆解的音節丟錯', () => expect(() => buildL2Items(xiaohe, ['xyz'])).toThrow());
+});
+
+describe('buildL3Items', () => {
+  it('答案是每個音節 syllableToKeys 接起來', () => {
+    const items = buildL3Items(xiaohe, [['銀行', 'yin hang'], ['女兒', 'nü er'], ['策略', 'ce lüe']]);
+    expect(items).toEqual([
+      { id: '銀行', prompt: '銀行', pinyin: 'yin hang', answer: 'ybhh' },
+      { id: '女兒', prompt: '女兒', pinyin: 'nü er', answer: 'nver' },
+      { id: '策略', prompt: '策略', pinyin: 'ce lüe', answer: 'celt' },
+    ]);
+  });
+  it('拼音可用 v 寫 ü，顯示時轉回 ü', () => {
+    expect(buildL3Items(xiaohe, [['旅行', 'lv xing']])[0]).toMatchObject({ pinyin: 'lü xing', answer: 'lvxk' });
+  });
+  it('零聲母音節也用 zeroInitial', () => {
+    expect(buildL3Items(xiaohe, [['而且', 'er qie']])[0].answer).toBe(xiaohe.zeroInitial.er + 'qp');
+  });
+  it('字數跟音節數不符丟錯', () => expect(() => buildL3Items(xiaohe, [['銀行', 'yin']])).toThrow());
+  it('非陣列丟錯', () => expect(() => buildL3Items(xiaohe, '銀行')).toThrow());
+  it('無法拆解的音節丟錯', () => expect(() => buildL3Items(xiaohe, [['測試', 'xyz shi']])).toThrow());
+  it('整個 WORDS 都能建題，答案長度 = 字數 × 2', () => {
+    for (const item of buildL3Items(xiaohe, WORDS)) {
+      expect(item.answer, item.id).toMatch(/^[a-z]+$/);
+      expect(item.answer.length, item.id).toBe([...item.id].length * 2);
+    }
+  });
+});
+
+describe('formatKeys', () => {
+  it('每兩鍵一組、大寫', () => expect(formatKeys('ybhh', 4)).toBe('YB HH'));
+  it('未輸入的位置用 _', () => {
+    expect(formatKeys('', 4)).toBe('__ __');
+    expect(formatKeys('ybh', 4)).toBe('YB H_');
+  });
 });
 
 describe('SYLLABLES 音節表', () => {

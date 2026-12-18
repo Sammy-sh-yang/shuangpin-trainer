@@ -34,6 +34,38 @@ export function buildL2Items(scheme, syllables) {
   });
 }
 
+/**
+ * L3 題庫：每個詞組一題，答案是每個音節的兩鍵接起來（例如「銀行」→ "ybhh"）。
+ * @param {[string, string][]} words [詞組, 以空格分開的拼音] 清單
+ * @returns {{id: string, prompt: string, pinyin: string, answer: string}[]}
+ */
+export function buildL3Items(scheme, words) {
+  if (!Array.isArray(words)) throw new Error('words must be an array');
+  return words.map(([text, pinyin]) => {
+    const syllables = pinyin.trim().split(/\s+/);
+    if ([...text].length !== syllables.length) {
+      throw new Error(`"${text}" has ${[...text].length} characters but ${syllables.length} syllables`);
+    }
+    return {
+      id: text,
+      prompt: text,
+      pinyin: displayPinyin(syllables.join(' ').replace(/ü/g, 'v')),
+      answer: syllables.map((syl) => syllableToKeys(syl, scheme)).join(''),
+    };
+  });
+}
+
+/**
+ * 顯示已輸入的按鍵：大寫、未輸入的位置用 _，每兩鍵（一個音節）一組。
+ * 例如 formatKeys('ybh', 4) → "YB H_"。
+ */
+export function formatKeys(typed, length) {
+  const chars = Array.from({ length }, (_, i) => (typed[i] ?? '_').toUpperCase());
+  const groups = [];
+  for (let i = 0; i < chars.length; i += 2) groups.push(chars.slice(i, i + 2).join(''));
+  return groups.join(' ');
+}
+
 /** 判斷使用者輸入是否正確（不分大小寫）。 */
 export function checkAnswer(item, input) {
   return typeof input === 'string' && input.toLowerCase() === item.answer;

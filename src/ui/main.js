@@ -1,9 +1,10 @@
 import './style.css';
 import scheme from '../../schemes/xiaohe.json';
 import { SYLLABLES } from '../syllables.js';
+import { WORDS } from '../words.js';
 import {
-  buildL1Items, buildL2Items, checkAnswer, pickNext,
-  emptyStats, recordResult, summarize, keyboardLabels,
+  buildL1Items, buildL2Items, buildL3Items, checkAnswer, pickNext,
+  emptyStats, recordResult, summarize, keyboardLabels, formatKeys,
 } from '../practice.js';
 import { loadState, saveState } from './storage.js';
 import { createKeyboard } from './keyboard.js';
@@ -14,12 +15,13 @@ const NEXT_DELAY_WRONG = 1500;
 const LEVELS = {
   L1: { title: 'L1 韻母 → 按鍵', hint: '看韻母，按出它在小鶴雙拼的鍵', items: buildL1Items(scheme) },
   L2: { title: 'L2 音節 → 兩鍵', hint: '看音節，打出聲母鍵＋韻母鍵', items: buildL2Items(scheme, SYLLABLES) },
+  L3: { title: 'L3 詞組', hint: '看詞組，依序打出每個字的雙拼（一個字兩鍵）', items: buildL3Items(scheme, WORDS) },
 };
 
 const storage = typeof localStorage !== 'undefined' ? localStorage : null;
 const state = loadState(storage);
 if (!LEVELS[state.settings.level]) state.settings.level = 'L1';
-const session = { L1: emptyStats(), L2: emptyStats() };
+const session = Object.fromEntries(Object.keys(LEVELS).map((lv) => [lv, emptyStats()]));
 
 let current = null; // 目前題目
 let typed = '';
@@ -82,7 +84,9 @@ function renderStats() {
 
 function renderTyped() {
   const len = current.answer.length;
-  $('.typed').textContent = Array.from({ length: len }, (_, i) => (typed[i] ?? '_').toUpperCase()).join(' ');
+  $('.typed').textContent = current.pinyin
+    ? formatKeys(typed, len)
+    : Array.from({ length: len }, (_, i) => (typed[i] ?? '_').toUpperCase()).join(' ');
 }
 
 function nextQuestion() {
@@ -114,12 +118,14 @@ function finishAnswer() {
   keyboard.clear();
   if (ok) {
     for (const k of current.answer) keyboard.mark(k, 'correct');
-    $('.feedback').textContent = `✓ ${(ms / 1000).toFixed(2)} 秒`;
+    $('.feedback').textContent = `✓ ${(ms / 1000).toFixed(2)} 秒${current.pinyin ? `（${current.pinyin}）` : ''}`;
     $('.feedback').className = 'feedback ok';
   } else {
     for (const k of typed) keyboard.mark(k, 'wrong');
     for (const k of current.answer) keyboard.mark(k, 'answer');
-    $('.feedback').textContent = `✗ 正確答案：${current.answer.toUpperCase()}`;
+    $('.feedback').textContent = current.pinyin
+      ? `✗ ${current.pinyin} → ${formatKeys(current.answer, current.answer.length)}`
+      : `✗ 正確答案：${current.answer.toUpperCase()}`;
     $('.feedback').className = 'feedback ng';
   }
   setTimeout(nextQuestion, ok ? NEXT_DELAY_CORRECT : NEXT_DELAY_WRONG);
