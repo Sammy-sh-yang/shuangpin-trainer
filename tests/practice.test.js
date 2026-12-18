@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import xiaohe from '../schemes/xiaohe.json';
 import { SYLLABLES } from '../src/syllables.js';
 import { syllableToKeys } from '../src/shuangpin.js';
@@ -49,6 +51,19 @@ describe('SYLLABLES 音節表', () => {
   it('每個音節都能轉成兩鍵', () => {
     for (const syl of SYLLABLES) {
       expect(syllableToKeys(syl, xiaohe), syl).toMatch(/^[a-z]{2}$/);
+    }
+  });
+  it('每個音節都出現在 docs/luna_pinyin.dict.yaml 的單字讀音裡', () => {
+    const dictPath = fileURLToPath(new URL('../docs/luna_pinyin.dict.yaml', import.meta.url));
+    const dict = readFileSync(dictPath, 'utf8');
+    const valid = new Set();
+    for (const line of dict.split('\n')) {
+      const [text, code] = line.split('\t');
+      if (code && [...text].length === 1 && /^[a-z]+$/.test(code.trim())) valid.add(code.trim());
+    }
+    expect(valid.size).toBeGreaterThan(400);
+    for (const syl of SYLLABLES) {
+      expect(valid.has(syl.replace(/ü/g, 'v')), syl).toBe(true);
     }
   });
   it('包含所有零聲母音節', () => {

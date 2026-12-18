@@ -1,7 +1,7 @@
 // L2 出題用的普通話音節表（不帶聲調）。
 // 這是拼音本身的音節清單，跟雙拼方案無關，不含任何鍵位。
 // ü 一律寫成 ü（lü、nüe），轉換時 syllableToKeys 會當成 v。
-// 刻意不收：ê、m、n、ng、hm、hng 等嘆詞音節，以及 lo、rua、fiao 等極罕用音節。
+// 驗證來源見 docs/syllables-source.md；刻意不收的罕用音節也列在那裡。
 
 export const SYLLABLES = [
   // 零聲母
